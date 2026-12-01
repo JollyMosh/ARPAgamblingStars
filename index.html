@@ -15,7 +15,81 @@
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
+  <!-- ========================================================= -->
+  <!-- CONFIGURACIÓN: aquí cambias todo lo importante            -->
+  <!-- ========================================================= -->
+  <script>
+    const CONFIG = {
 
+      // Distancia entre el centro de un modelo y el siguiente.
+      // Más grande = más separados. Más pequeño = más juntos.
+      // (El ancho del target equivale a 1)
+      SEPARACION: 1,
+
+      // Posición de la fila de modelos sobre el target
+      ALTURA: 0.3,        // arriba (+) / abajo (-)
+      PROFUNDIDAD: 0.1,   // qué tan al frente del target (hacia ti)
+
+      // Tamaño de cada modelo
+      ESCALA: 0.2,
+
+      // Hacia dónde miran los modelos (giro sobre el eje vertical, en grados)
+      // Prueba 0, 90, -90 o 180
+      ROTACION_Y: -90,
+
+      // Animación de subir y bajar
+      AMPLITUD: 0.05,     // cuánto suben
+      DURACION: 700,      // milisegundos por cada subida (menos = más rápido)
+      RETRASO: 150        // desfase entre modelos, para que no se muevan idénticos
+    };
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- COMPONENTE: modelo-fila                                   -->
+  <!-- Coloca cada modelo en la fila usando CONFIG.              -->
+  <!-- "indice" es el lugar del modelo: 0, 1, 2 o 3 (izq. a der.)-->
+  <!-- Calcula posición, escala, rotación y animación solo.      -->
+  <!-- ========================================================= -->
+  <script>
+    AFRAME.registerComponent('modelo-fila', {
+      schema: { indice: { type: 'int', default: 0 } },
+
+      init: function () {
+        const el = this.el;
+        const i = this.data.indice;
+        const total = 4;
+
+        // Posición en X: la fila queda centrada sobre el target
+        const x = (i - (total - 1) / 2) * CONFIG.SEPARACION;
+        const y = CONFIG.ALTURA;
+        const z = CONFIG.PROFUNDIDAD;
+
+        el.setAttribute('position', { x: x, y: y, z: z });
+        el.setAttribute('rotation', { x: 0, y: CONFIG.ROTACION_Y, z: 0 });
+        el.setAttribute('scale', {
+          x: CONFIG.ESCALA, y: CONFIG.ESCALA, z: CONFIG.ESCALA
+        });
+
+        el.setAttribute('animation', {
+          property: 'position',
+          from: x + ' ' + y + ' ' + z,
+          to: x + ' ' + (y + CONFIG.AMPLITUD) + ' ' + z,
+          dur: CONFIG.DURACION,
+          easing: 'easeInOutSine',
+          loop: true,
+          dir: 'alternate',
+          delay: i * CONFIG.RETRASO
+        });
+      }
+    });
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- COMPONENTE: centrar-modelo                                -->
+  <!-- Los GLB conservan la posición que tenían en Blender. Este -->
+  <!-- componente, al cargar el modelo, lo centra en X y Z y     -->
+  <!-- apoya su base en Y = 0.                                   -->
+  <!-- ========================================================= -->
   <script>
     AFRAME.registerComponent('centrar-modelo', {
       init: function () {
@@ -122,56 +196,38 @@
 
       <!-- ===== CUATRO MODELOS GLB (suben y bajan) ===== -->
       <!--
-        Escala: 0.2 (antes 0.3, reducida en un tercio).
-        Animación: sube 0.05 unidades y baja, 700 ms por ciclo,
-        con un pequeño retraso distinto en cada uno.
-        Están en fila a lo ancho (eje X): -0.9, -0.3, 0.3 y 0.9.
-        Rotación: "0 180 0" gira el modelo sobre su eje vertical.
-        Si no mira al frente, prueba 0 90 0, 0 -90 0 o 0 0 0.
+        Posición, escala, rotación y animación se calculan solas
+        con el componente "modelo-fila" a partir de CONFIG (arriba).
+        El número "indice" es el lugar en la fila, de izquierda a derecha.
+        Para cambiar el orden, cambia los números de indice.
       -->
 
-      <!-- Tragamonedas -->
       <a-entity
         id="tragamonedas"
         gltf-model="#modeloTragamonedas"
         centrar-modelo
-        position="-0.9 0.3 0.1"
-        rotation="0 90 0"
-        scale="0.2 0.2 0.2"
-        animation="property: position; from: -0.9 0.3 0.1; to: -0.9 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
+        modelo-fila="indice: 0">
       </a-entity>
 
-      <!-- Poker -->
       <a-entity
         id="poker"
         gltf-model="#modeloPoker"
         centrar-modelo
-        position="-0.3 0.3 0.1"
-        rotation="0 90 0"
-        scale="0.2 0.2 0.2"
-        animation="property: position; from: -0.3 0.3 0.1; to: -0.3 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
+        modelo-fila="indice: 1">
       </a-entity>
 
-      <!-- Blackjack -->
       <a-entity
         id="blackjack"
         gltf-model="#modeloBlackjack"
         centrar-modelo
-        position="0.3 0.3 0.1"
-        rotation="0 90 0"
-        scale="0.2 0.2 0.2"
-        animation="property: position; from: 0.3 0.3 0.1; to: 0.3 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
+        modelo-fila="indice: 2">
       </a-entity>
 
-      <!-- Ruleta -->
       <a-entity
         id="ruleta"
         gltf-model="#modeloRuleta"
         centrar-modelo
-        position="0.9 0.3 0.1"
-        rotation="0 90 0"
-        scale="0.2 0.2 0.2"
-        animation="property: position; from: 0.9 0.3 0.1; to: 0.9 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
+        modelo-fila="indice: 3">
       </a-entity>
 
 
