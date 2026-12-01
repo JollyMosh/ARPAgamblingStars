@@ -15,16 +15,7 @@
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-  <!-- ========================================================= -->
-  <!-- COMPONENTE: centrar-modelo                                -->
-  <!-- Los GLB exportados desde Blender conservan la posición que -->
-  <!-- tenía cada objeto en la escena de Blender. Si el origen    -->
-  <!-- del objeto no estaba en su centro, el modelo aparece       -->
-  <!-- desplazado (por ejemplo hacia el fondo o hacia la cámara). -->
-  <!-- Este componente, al cargar el modelo, lo recentra en X y Z -->
-  <!-- y apoya su base en Y = 0, para que quede justo en la       -->
-  <!-- posición que le damos aquí en el HTML.                     -->
-  <!-- ========================================================= -->
+
   <script>
     AFRAME.registerComponent('centrar-modelo', {
       init: function () {
@@ -134,7 +125,9 @@
         Escala: 0.2 (antes 0.3, reducida en un tercio).
         Animación: sube 0.05 unidades y baja, 700 ms por ciclo,
         con un pequeño retraso distinto en cada uno.
-        Están en fila a lo ancho (eje X): -0.75, -0.25, 0.25 y 0.75.
+        Están en fila a lo ancho (eje X): -0.9, -0.3, 0.3 y 0.9.
+        Rotación: "0 180 0" gira el modelo sobre su eje vertical.
+        Si no mira al frente, prueba 0 90 0, 0 -90 0 o 0 0 0.
       -->
 
       <!-- Tragamonedas -->
@@ -142,10 +135,10 @@
         id="tragamonedas"
         gltf-model="#modeloTragamonedas"
         centrar-modelo
-        position="-0.75 0.3 0.1"
-        rotation="0 0 0"
+        position="-0.9 0.3 0.1"
+        rotation="0 90 0"
         scale="0.2 0.2 0.2"
-        animation="property: position; from: -0.75 0.3 0.1; to: -0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
+        animation="property: position; from: -0.9 0.3 0.1; to: -0.9 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
       </a-entity>
 
       <!-- Poker -->
@@ -153,10 +146,10 @@
         id="poker"
         gltf-model="#modeloPoker"
         centrar-modelo
-        position="-0.25 0.3 0.1"
-        rotation="0 0 0"
+        position="-0.3 0.3 0.1"
+        rotation="0 90 0"
         scale="0.2 0.2 0.2"
-        animation="property: position; from: -0.25 0.3 0.1; to: -0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
+        animation="property: position; from: -0.3 0.3 0.1; to: -0.3 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
       </a-entity>
 
       <!-- Blackjack -->
@@ -164,10 +157,10 @@
         id="blackjack"
         gltf-model="#modeloBlackjack"
         centrar-modelo
-        position="0.25 0.3 0.1"
-        rotation="0 0 0"
+        position="0.3 0.3 0.1"
+        rotation="0 90 0"
         scale="0.2 0.2 0.2"
-        animation="property: position; from: 0.25 0.3 0.1; to: 0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
+        animation="property: position; from: 0.3 0.3 0.1; to: 0.3 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
       </a-entity>
 
       <!-- Ruleta -->
@@ -175,10 +168,10 @@
         id="ruleta"
         gltf-model="#modeloRuleta"
         centrar-modelo
-        position="0.75 0.3 0.1"
-        rotation="0 0 0"
+        position="0.9 0.3 0.1"
+        rotation="0 90 0"
         scale="0.2 0.2 0.2"
-        animation="property: position; from: 0.75 0.3 0.1; to: 0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
+        animation="property: position; from: 0.9 0.3 0.1; to: 0.9 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
       </a-entity>
 
 
