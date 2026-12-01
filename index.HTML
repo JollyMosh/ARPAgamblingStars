@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARPA Gambling Stars</title>
+
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; }
+  </style>
+
+  <!-- A-Frame -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <!-- Cargador de modelos FBX (A-Frame no los soporta de forma nativa) -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.loaders.min.js"></script>
+
+  <!-- MindAR -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+</head>
+
+<body>
+
+  <a-scene
+    mindar-image="imageTargetSrc: ./target.mind; maxTrack: 1"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <!-- ========================= -->
+    <!-- ARCHIVOS (MODELOS E IMÁGENES) -->
+    <!-- ========================= -->
+    <a-assets timeout="30000">
+
+      <!-- Modelos FBX -->
+      <a-asset-item id="modeloTragamonedas" src="./models/tragamonedas.fbx"></a-asset-item>
+      <a-asset-item id="modeloPoker"        src="./models/poker.fbx"></a-asset-item>
+      <a-asset-item id="modeloBlackjack"    src="./models/blackjack.fbx"></a-asset-item>
+      <a-asset-item id="modeloRuleta"       src="./models/ruleta.fbx"></a-asset-item>
+
+      <!-- Imagen QR (JPG) -->
+      <img id="imagenQR" src="./images/qr.jpg" />
+
+      <!-- Imagen superior (PNG, con transparencia) -->
+      <img id="imagenTitulo" src="./images/titulo.png" />
+
+    </a-assets>
+
+    <a-camera
+      position="0 0 0"
+      look-controls="enabled: false">
+    </a-camera>
+
+
+    <!-- ========================= -->
+    <!-- TARGET -->
+    <!-- ========================= -->
+    <!--
+      Sistema de coordenadas del target (MindAR):
+      X = izquierda (-) / derecha (+)
+      Y = abajo (-) / arriba (+)
+      Z = hacia afuera del target, hacia ti (+)
+      El ancho del target equivale a 1 unidad, y el centro es (0, 0, 0).
+    -->
+    <a-entity mindar-image-target="targetIndex: 0">
+
+      <!-- ===== IMAGEN PNG (arriba de los modelos) ===== -->
+      <a-image
+        id="titulo"
+        src="#imagenTitulo"
+        position="0 0.85 0.1"
+        width="1.4"
+        height="0.5"
+        transparent="true">
+      </a-image>
+
+
+      <!-- ===== CUATRO MODELOS FBX (suben y bajan) ===== -->
+      <!--
+        Animación: sube 0.05 unidades y baja, 700 ms por ciclo,
+        con un pequeño retraso distinto en cada uno para que no se muevan idénticos.
+        Si quieres más/menos movimiento cambia "to" (el segundo valor Y)
+        y "dur" (duración en milisegundos).
+        Si algún modelo se ve enorme o diminuto, ajusta "scale".
+        Los FBX suelen venir en centímetros, por eso empiezan en 0.01.
+      -->
+
+      <!-- Tragamonedas -->
+      <a-entity
+        id="tragamonedas"
+        fbx-model="src: #modeloTragamonedas"
+        position="-0.75 0.3 0.1"
+        rotation="0 0 0"
+        scale="0.01 0.01 0.01"
+        animation="property: position; from: -0.75 0.3 0.1; to: -0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
+      </a-entity>
+
+      <!-- Poker -->
+      <a-entity
+        id="poker"
+        fbx-model="src: #modeloPoker"
+        position="-0.25 0.3 0.1"
+        rotation="0 0 0"
+        scale="0.01 0.01 0.01"
+        animation="property: position; from: -0.25 0.3 0.1; to: -0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
+      </a-entity>
+
+      <!-- Blackjack -->
+      <a-entity
+        id="blackjack"
+        fbx-model="src: #modeloBlackjack"
+        position="0.25 0.3 0.1"
+        rotation="0 0 0"
+        scale="0.01 0.01 0.01"
+        animation="property: position; from: 0.25 0.3 0.1; to: 0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
+      </a-entity>
+
+      <!-- Ruleta -->
+      <a-entity
+        id="ruleta"
+        fbx-model="src: #modeloRuleta"
+        position="0.75 0.3 0.1"
+        rotation="0 0 0"
+        scale="0.01 0.01 0.01"
+        animation="property: position; from: 0.75 0.3 0.1; to: 0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
+      </a-entity>
+
+
+      <!-- ===== IMAGEN QR (JPG) en el centro, justo frente al target ===== -->
+      <a-image
+        id="qr"
+        src="#imagenQR"
+        position="0 0 0.02"
+        width="0.5"
+        height="0.5">
+      </a-image>
+
+    </a-entity>
+
+  </a-scene>
+
+</body>
+</html>
