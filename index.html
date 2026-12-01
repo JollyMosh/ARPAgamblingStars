@@ -9,11 +9,40 @@
     html, body { margin: 0; padding: 0; overflow: hidden; }
   </style>
 
-  <!-- A-Frame (ya soporta GLB de forma nativa, no necesita librerías extra) -->
+  <!-- A-Frame (ya soporta GLB de forma nativa) -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <script>
+    AFRAME.registerComponent('centrar-modelo', {
+      init: function () {
+        const el = this.el;
+        const THREE = AFRAME.THREE;
+
+        el.addEventListener('model-loaded', function () {
+          const malla = el.getObject3D('mesh');
+          if (!malla) return;
+
+          // Medimos el modelo en el espacio local de la entidad
+          el.object3D.updateMatrixWorld(true);
+
+          const caja = new THREE.Box3().setFromObject(malla);
+          const inversa = new THREE.Matrix4().copy(el.object3D.matrixWorld).invert();
+          caja.applyMatrix4(inversa);
+
+          const centro = new THREE.Vector3();
+          caja.getCenter(centro);
+
+          // Centramos en X y Z, y apoyamos la base en Y = 0
+          malla.position.x -= centro.x;
+          malla.position.z -= centro.z;
+          malla.position.y -= caja.min.y;
+        });
+      }
+    });
+  </script>
 </head>
 
 <body>
@@ -52,7 +81,6 @@
 
     <!-- ========================= -->
     <!-- LUCES -->
-    <!-- Los GLB usan materiales PBR, necesitan luz para verse bien -->
     <!-- ========================= -->
     <a-light type="ambient" intensity="1.2"></a-light>
     <a-light type="directional" position="0 1 1" intensity="0.8"></a-light>
@@ -83,21 +111,20 @@
 
       <!-- ===== CUATRO MODELOS GLB (suben y bajan) ===== -->
       <!--
+        Escala: 0.2 (antes 0.3, reducida en un tercio).
         Animación: sube 0.05 unidades y baja, 700 ms por ciclo,
         con un pequeño retraso distinto en cada uno.
-        Para más/menos movimiento cambia el segundo valor de "to" (Y)
-        y "dur" (duración en milisegundos).
-        Si un modelo se ve enorme o diminuto, ajusta su "scale".
-        Los GLB salen en metros: 0.3 es un punto de partida.
+        Están en fila a lo ancho (eje X): -0.75, -0.25, 0.25 y 0.75.
       -->
 
       <!-- Tragamonedas -->
       <a-entity
         id="tragamonedas"
         gltf-model="#modeloTragamonedas"
+        centrar-modelo
         position="-0.75 0.3 0.1"
         rotation="0 0 0"
-        scale="0.3 0.3 0.3"
+        scale="0.2 0.2 0.2"
         animation="property: position; from: -0.75 0.3 0.1; to: -0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
       </a-entity>
 
@@ -105,9 +132,10 @@
       <a-entity
         id="poker"
         gltf-model="#modeloPoker"
+        centrar-modelo
         position="-0.25 0.3 0.1"
         rotation="0 0 0"
-        scale="0.3 0.3 0.3"
+        scale="0.2 0.2 0.2"
         animation="property: position; from: -0.25 0.3 0.1; to: -0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
       </a-entity>
 
@@ -115,9 +143,10 @@
       <a-entity
         id="blackjack"
         gltf-model="#modeloBlackjack"
+        centrar-modelo
         position="0.25 0.3 0.1"
         rotation="0 0 0"
-        scale="0.3 0.3 0.3"
+        scale="0.2 0.2 0.2"
         animation="property: position; from: 0.25 0.3 0.1; to: 0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
       </a-entity>
 
@@ -125,9 +154,10 @@
       <a-entity
         id="ruleta"
         gltf-model="#modeloRuleta"
+        centrar-modelo
         position="0.75 0.3 0.1"
         rotation="0 0 0"
-        scale="0.3 0.3 0.3"
+        scale="0.2 0.2 0.2"
         animation="property: position; from: 0.75 0.3 0.1; to: 0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
       </a-entity>
 
@@ -148,7 +178,6 @@
 
   <!-- ========================= -->
   <!-- DEPURACIÓN (solo aparece si agregas ?debug al final del link) -->
-  <!-- Ejemplo: https://jollymosh.github.io/ARPAgamblingStars/?debug -->
   <!-- ========================= -->
   <script>
     if (new URLSearchParams(location.search).has('debug')) {
