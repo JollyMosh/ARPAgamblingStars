@@ -15,6 +15,16 @@
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
+  <!-- ========================================================= -->
+  <!-- COMPONENTE: centrar-modelo                                -->
+  <!-- Los GLB exportados desde Blender conservan la posición que -->
+  <!-- tenía cada objeto en la escena de Blender. Si el origen    -->
+  <!-- del objeto no estaba en su centro, el modelo aparece       -->
+  <!-- desplazado (por ejemplo hacia el fondo o hacia la cámara). -->
+  <!-- Este componente, al cargar el modelo, lo recentra en X y Z -->
+  <!-- y apoya su base en Y = 0, para que quede justo en la       -->
+  <!-- posición que le damos aquí en el HTML.                     -->
+  <!-- ========================================================= -->
   <script>
     AFRAME.registerComponent('centrar-modelo', {
       init: function () {
@@ -25,15 +35,25 @@
           const malla = el.getObject3D('mesh');
           if (!malla) return;
 
-          // Medimos el modelo en el espacio local de la entidad
-          el.object3D.updateMatrixWorld(true);
+          // Medimos el modelo en un grupo temporal, sin transformaciones,
+          // para que el resultado NO dependa de la posición del target.
+          const padre = malla.parent;
+          const grupoTemporal = new THREE.Group();
+          grupoTemporal.add(malla);
+          grupoTemporal.updateMatrixWorld(true);
 
           const caja = new THREE.Box3().setFromObject(malla);
-          const inversa = new THREE.Matrix4().copy(el.object3D.matrixWorld).invert();
-          caja.applyMatrix4(inversa);
+
+          // Devolvemos el modelo a su lugar original
+          padre.add(malla);
 
           const centro = new THREE.Vector3();
           caja.getCenter(centro);
+
+          // Protección: si algo salió mal, no movemos el modelo
+          const valido =
+            isFinite(centro.x) && isFinite(centro.z) && isFinite(caja.min.y);
+          if (!valido) return;
 
           // Centramos en X y Z, y apoyamos la base en Y = 0
           malla.position.x -= centro.x;
