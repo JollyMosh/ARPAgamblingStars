@@ -9,11 +9,8 @@
     html, body { margin: 0; padding: 0; overflow: hidden; }
   </style>
 
-  <!-- A-Frame -->
+  <!-- A-Frame (ya soporta GLB de forma nativa, no necesita librerías extra) -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-
-  <!-- Cargador de modelos FBX (A-Frame no los soporta de forma nativa) -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.loaders.min.js"></script>
 
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -30,14 +27,15 @@
 
     <!-- ========================= -->
     <!-- ARCHIVOS (MODELOS E IMÁGENES) -->
+    <!-- Todos están en la raíz del repositorio, junto a index.html -->
     <!-- ========================= -->
     <a-assets timeout="30000">
 
-      <!-- Modelos FBX -->
-      <a-asset-item id="modeloTragamonedas" src="./tragamonedas.fbx"></a-asset-item>
-      <a-asset-item id="modeloPoker"        src="./poker.fbx"></a-asset-item>
-      <a-asset-item id="modeloBlackjack"    src="./blackjack.fbx"></a-asset-item>
-      <a-asset-item id="modeloRuleta"       src="./ruleta.fbx"></a-asset-item>
+      <!-- Modelos GLB (con texturas incluidas) -->
+      <a-asset-item id="modeloTragamonedas" src="./tragamonedas.glb"></a-asset-item>
+      <a-asset-item id="modeloPoker"        src="./poker.glb"></a-asset-item>
+      <a-asset-item id="modeloBlackjack"    src="./blackjack.glb"></a-asset-item>
+      <a-asset-item id="modeloRuleta"       src="./ruleta.glb"></a-asset-item>
 
       <!-- Imagen QR (JPG) -->
       <img id="imagenQR" src="./qr.jpg" />
@@ -51,6 +49,13 @@
       position="0 0 0"
       look-controls="enabled: false">
     </a-camera>
+
+    <!-- ========================= -->
+    <!-- LUCES -->
+    <!-- Los GLB usan materiales PBR, necesitan luz para verse bien -->
+    <!-- ========================= -->
+    <a-light type="ambient" intensity="1.2"></a-light>
+    <a-light type="directional" position="0 1 1" intensity="0.8"></a-light>
 
 
     <!-- ========================= -->
@@ -76,53 +81,53 @@
       </a-image>
 
 
-      <!-- ===== CUATRO MODELOS FBX (suben y bajan) ===== -->
+      <!-- ===== CUATRO MODELOS GLB (suben y bajan) ===== -->
       <!--
         Animación: sube 0.05 unidades y baja, 700 ms por ciclo,
-        con un pequeño retraso distinto en cada uno para que no se muevan idénticos.
-        Si quieres más/menos movimiento cambia "to" (el segundo valor Y)
+        con un pequeño retraso distinto en cada uno.
+        Para más/menos movimiento cambia el segundo valor de "to" (Y)
         y "dur" (duración en milisegundos).
-        Si algún modelo se ve enorme o diminuto, ajusta "scale".
-        Los FBX suelen venir en centímetros, por eso empiezan en 0.01.
+        Si un modelo se ve enorme o diminuto, ajusta su "scale".
+        Los GLB salen en metros: 0.3 es un punto de partida.
       -->
 
       <!-- Tragamonedas -->
       <a-entity
         id="tragamonedas"
-        fbx-model="src: #modeloTragamonedas"
+        gltf-model="#modeloTragamonedas"
         position="-0.75 0.3 0.1"
         rotation="0 0 0"
-        scale="0.01 0.01 0.01"
+        scale="0.3 0.3 0.3"
         animation="property: position; from: -0.75 0.3 0.1; to: -0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 0">
       </a-entity>
 
       <!-- Poker -->
       <a-entity
         id="poker"
-        fbx-model="src: #modeloPoker"
+        gltf-model="#modeloPoker"
         position="-0.25 0.3 0.1"
         rotation="0 0 0"
-        scale="0.01 0.01 0.01"
+        scale="0.3 0.3 0.3"
         animation="property: position; from: -0.25 0.3 0.1; to: -0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 150">
       </a-entity>
 
       <!-- Blackjack -->
       <a-entity
         id="blackjack"
-        fbx-model="src: #modeloBlackjack"
+        gltf-model="#modeloBlackjack"
         position="0.25 0.3 0.1"
         rotation="0 0 0"
-        scale="0.01 0.01 0.01"
+        scale="0.3 0.3 0.3"
         animation="property: position; from: 0.25 0.3 0.1; to: 0.25 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 300">
       </a-entity>
 
       <!-- Ruleta -->
       <a-entity
         id="ruleta"
-        fbx-model="src: #modeloRuleta"
+        gltf-model="#modeloRuleta"
         position="0.75 0.3 0.1"
         rotation="0 0 0"
-        scale="0.01 0.01 0.01"
+        scale="0.3 0.3 0.3"
         animation="property: position; from: 0.75 0.3 0.1; to: 0.75 0.35 0.1; dur: 700; easing: easeInOutSine; loop: true; dir: alternate; delay: 450">
       </a-entity>
 
@@ -139,6 +144,42 @@
     </a-entity>
 
   </a-scene>
+
+
+  <!-- ========================= -->
+  <!-- DEPURACIÓN (solo aparece si agregas ?debug al final del link) -->
+  <!-- Ejemplo: https://jollymosh.github.io/ARPAgamblingStars/?debug -->
+  <!-- ========================= -->
+  <script>
+    if (new URLSearchParams(location.search).has('debug')) {
+
+      const caja = document.createElement('div');
+      caja.style.cssText =
+        'position:fixed;top:0;left:0;right:0;z-index:9999;' +
+        'background:rgba(0,0,0,.75);color:#0f0;font:12px monospace;' +
+        'padding:6px;white-space:pre-wrap;pointer-events:none';
+      document.body.appendChild(caja);
+
+      const dbg = m => { caja.textContent += m + '\n'; };
+
+      window.addEventListener('error', e =>
+        dbg('ERROR: ' + (e.message || 'un recurso no cargó')));
+
+      document.querySelectorAll('a-asset-item').forEach(a => {
+        a.addEventListener('loaded', () => dbg('Archivo OK: ' + a.id));
+        a.addEventListener('error',  () => dbg('Archivo FALLÓ: ' + a.id));
+      });
+
+      document.querySelectorAll('[gltf-model]').forEach(el => {
+        el.addEventListener('model-loaded', () => dbg('Modelo OK: ' + el.id));
+        el.addEventListener('model-error',  () => dbg('Modelo FALLÓ: ' + el.id));
+      });
+
+      const target = document.querySelector('[mindar-image-target]');
+      target.addEventListener('targetFound', () => dbg('Target detectado'));
+      target.addEventListener('targetLost',  () => dbg('Target perdido'));
+    }
+  </script>
 
 </body>
 </html>
